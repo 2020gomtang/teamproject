@@ -1,0 +1,94 @@
+import csv
+import sys
+def quickSort(arr, l, r, key):
+    if l < r:
+        p = partition(arr, l, r, key)
+        quickSort(arr, l, p, key)
+        quickSort(arr, p + 1, r, key)
+
+def partition(arr, l, r, key):
+    pivot = arr[(l + r) // 2][key]
+    i, j = l, r
+
+    while True:
+        while arr[i][key] > pivot:
+            i += 1
+        while arr[j][key] < pivot:
+            j -= 1
+        if i >= j:
+            return j
+        arr[i], arr[j] = arr[j], arr[i]
+        i += 1
+        j -= 1
+
+
+
+def insertionSort(arr, key):
+    for i in range(1, len(arr)):
+        cur = arr[i]
+        j = i - 1
+        while j >= 0 and arr[j][key] < cur[key]:
+            arr[j+1] = arr[j]
+            j -= 1
+        arr[j+1] = cur
+    return arr
+
+def selectionSort(arr, key):
+    for i in range(len(arr)):
+        max_idx = i
+        for j in range(i+1, len(arr)):
+            if arr[j][key] > arr[max_idx][key]:
+                max_idx = j
+        arr[i], arr[max_idx] = arr[max_idx], arr[i]
+    return arr
+
+
+def main():
+    movies = []
+
+    with open("E:/movie_stats.csv", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            movies.append({
+                "title": row["title"],
+                "numRatings": int(row["numRatings"]),
+                "avgRating": float(row["avgRating"])
+            })
+
+    print("quicksort / insertsort / selectsort 중 하나를 입력하세요:")
+    algo = sys.stdin.readline().strip()
+
+    movies_pop = movies.copy()
+    movies_avg = movies.copy()
+
+    if algo == "quicksort":
+        quickSort(movies_pop, 0, len(movies_pop) - 1, "numRatings")
+        quickSort(movies_avg, 0, len(movies_avg) - 1, "avgRating")
+
+    elif algo == "insertsort":
+        insertionSort(movies_pop, "numRatings")
+        insertionSort(movies_avg, "avgRating")
+
+    elif algo == "selectsort":
+        selectionSort(movies_pop, "numRatings")
+        selectionSort(movies_avg, "avgRating")
+
+    else:
+        print("잘못된 입력입니다.")
+        return
+    print("\n[인기도 순]")
+    for i in range(len(movies)):
+        m = movies_pop[i]
+        print(f"{i + 1}. {m['title']} - {m['numRatings']} ratings")
+
+    print("\n[평균 평점 순]")
+    for i in range(len(movies)):
+        m = movies_avg[i]
+        print(f"{i + 1}. {m['title']} - {m['avgRating']:.2f}")
+
+
+if __name__ == "__main__":
+    main()
+
+
+
